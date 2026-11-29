@@ -23,7 +23,9 @@ import { ProductCard } from '@yampi/store-components/product-card' // components
 import { brl } from '@yampi/store-components/lib/format' // lib/format.ts
 ```
 
-- Num app Next, liste o pacote em `transpilePackages`.
+- Num app Next, liste o pacote em `transpilePackages` e os hosts das imagens em `images.remotePatterns`
+  (`images.yampi.me`, `king-assets.yampi.me` e `i.ytimg.com`): os componentes usam o `next/image` com o
+  loader padrão.
 - Num tema da vitrine nova, sem Next, o build do núcleo compila o pacote e tira os `next/*` que ele
   importa (`link`, `image`, `form` e `navigation`) dos `src/shims/` do tema. O `legacy-peer-deps` no
   `.npmrc` do tema evita que o npm instale o Next.
