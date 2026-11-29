@@ -4,8 +4,8 @@ Componentes React sem estilo, e a lógica que eles usam, para lojas construídas
 públicas da Yampi. Os temas (aplicações Next.js, como o `headless-store`) instalam este pacote
 direto do GitHub, por tag, e dão a ele o visual e o vocabulário de cada loja.
 
-A licença é a MIT ([`LICENSE`](LICENSE)). O repositório ainda não tem README, por decisão: não
-crie um sem pedirem.
+A licença é a MIT ([`LICENSE`](LICENSE)). O [README](README.md) diz como instalar e usar o pacote;
+este arquivo, como trabalhar nele.
 
 ## Como o pacote é consumido
 
