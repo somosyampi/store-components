@@ -21,6 +21,23 @@ test('HTML do lojista: saem as quebras e os blocos vazios usados como espaçamen
   )
 
   assert.equal(prose('<p>Um parágrafo.</p><h4>Sub</h4><p>Outro, com<br>quebra.</p>', 3), '<p>Um parágrafo.</p><h3>Sub</h3><p>Outro, com<br>quebra.</p>')
+  assert.equal(prose(`<div title="1 < 2">&nbsp;</div><div title='1 < "2"'><br>Texto</div>`, 3), `<div title='1 < "2"'>Texto</div>`)
+})
+
+test('HTML do lojista: o tempo acompanha o tamanho, também no HTML montado para travar a limpeza', () => {
+  const cases: [string, () => string][] = [
+    ['tags vazias aninhadas', () => prose('<b>'.repeat(14_000) + '</b>'.repeat(14_000), 3)],
+    ['tags sem fim', () => prose('<p '.repeat(21_000), 3)],
+    ['aninhadas e sem fim', () => prose('<b>'.repeat(400) + '</b>'.repeat(400) + '<p '.repeat(1_800), 3)],
+    ['quebras seguidas', () => prose(`x${'<br>'.repeat(16_000)}x`, 3)],
+    ['texto puro', () => plain('<'.repeat(64_000))],
+  ]
+
+  for (const [name, clean] of cases) {
+    const start = performance.now()
+    clean()
+    assert.ok(performance.now() - start < 100, name)
+  }
 })
 
 test('texto puro: saem as tags e as entidades viram letras', () => {
@@ -29,6 +46,7 @@ test('texto puro: saem as tags e as entidades viram letras', () => {
     'Coleção de VERÃO & inverno – 50% º <novo> 👜 &inexistente; &#99999999;',
   )
   assert.equal(plain('Tom &amp;amp; Jerry'), 'Tom &amp; Jerry')
+  assert.equal(plain(`<span title='12"'>Texto</span> <span title="1 < 2">fim</span><!-- it's --> 2 < 3`), 'Texto fim 2 < 3')
 })
 
 test('vídeo: o id sai de qualquer endereço do YouTube', () => {

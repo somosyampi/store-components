@@ -157,7 +157,8 @@ export function checkoutCart(checkout: Checkout, failed: string, storage: () => 
     } catch {}
   }
 
-  let token = read(CART_TOKEN) || read(SESSION) || Array.from(crypto.getRandomValues(new Uint8Array(20)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  const session = read(SESSION)
+  let token = read(CART_TOKEN) || (session && /^[\da-f]{40}$/.test(session) ? session : '') || Array.from(crypto.getRandomValues(new Uint8Array(20)), (byte) => byte.toString(16).padStart(2, '0')).join('')
   // Uma mudança abre e fecha uma geração: a leitura feita antes ou durante ela pode não ter a mudança.
   let generation = 0
 

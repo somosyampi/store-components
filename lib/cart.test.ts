@@ -208,17 +208,19 @@ test('checkout: duas abas que adicionam ao mesmo tempo usam o mesmo carrinho', a
   assert.equal(calls[1].url.searchParams.get('cart_token'), calls[0].url.searchParams.get('cart_token'))
 })
 
-test('checkout: o carrinho nasce com a sessão da plataforma; sem armazenamento, com um token novo', async (t) => {
-  const calls = serve(t, [200, { cart: null }], [200, { cart: null }])
+test('checkout: o carrinho nasce com a sessão da plataforma, se ela tem a forma do token; senão, ou sem armazenamento, com um token novo', async (t) => {
+  const calls = serve(t, [200, { cart: null }], [200, { cart: null }], [200, { cart: null }])
   const blocked = () => {
     throw new DOMException('Armazenamento bloqueado', 'SecurityError')
   }
+  const session = 'a1'.repeat(20)
 
+  await checkoutCart(CHECKOUT, 'Falhou', () => memory({ yampi_session: session })).add([{ skuId: 7, quantity: 1 }])
   await checkoutCart(CHECKOUT, 'Falhou', () => memory({ yampi_session: 'sessao' })).add([{ skuId: 7, quantity: 1 }])
   await checkoutCart(CHECKOUT, 'Falhou', blocked).add([{ skuId: 7, quantity: 1 }])
 
-  assert.equal(calls[0].url.searchParams.get('cart_token'), 'sessao')
-  assert.match(calls[1].url.searchParams.get('cart_token') ?? '', /^[\da-f]{40}$/)
+  assert.equal(calls[0].url.searchParams.get('cart_token'), session)
+  for (const call of calls.slice(1)) assert.match(call.url.searchParams.get('cart_token') ?? '', /^[\da-f]{40}$/)
 })
 
 test('checkout: a releitura usa o token que outra aba gravou depois', async (t) => {

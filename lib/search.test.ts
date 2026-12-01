@@ -69,6 +69,14 @@ test('sugestões: só textos, sem repetidos, no máximo nove; sem termo, pede os
   assert.deepEqual(urls.map((url) => [url.pathname, url.searchParams.get('q')]), [['/v1/search/public/products/suggestions', 'bol'], ['/v1/search/public/products/suggestions', null]])
 })
 
+test('sugestões: sai o que não tem cara de termo de busca, como link, e-mail, telefone ou documento', async (t) => {
+  const kept = ['bolsa', 'Guarda-chuva', 'tênis 42', 'M&M']
+  const dropped = ['x', 'a'.repeat(41), 'golpe.com', 'ana@x.com', 'ligue 11 99999-9999', '(11) 9999-9999', '12345678909', '<b>oi</b>', 'oi\nvocê']
+  answering(t, { data: [...dropped, ...kept] })
+
+  assert.deepEqual(await suggest(source), kept)
+})
+
 test('catálogo: percorre as páginas sem termo, que é o que não registra busca', async (t) => {
   const urls = answering(t, { data: { data: [{ content: { slug: 'a' } }], last_page: 2 } }, { data: { data: [{ content: { slug: 'b' } }], last_page: 2 } })
 
