@@ -23,6 +23,22 @@ test('HTML do lojista: saem as quebras e os blocos vazios usados como espaçamen
   assert.equal(prose('<p>Um parágrafo.</p><h4>Sub</h4><p>Outro, com<br>quebra.</p>', 3), '<p>Um parágrafo.</p><h3>Sub</h3><p>Outro, com<br>quebra.</p>')
 })
 
+test('HTML do lojista: o tempo acompanha o tamanho, também no HTML montado para travar a limpeza', () => {
+  const cases: [string, () => string][] = [
+    ['tags vazias aninhadas', () => prose('<b>'.repeat(14_000) + '</b>'.repeat(14_000), 3)],
+    ['tags sem fim', () => prose('<p '.repeat(21_000), 3)],
+    ['aninhadas e sem fim', () => prose('<b>'.repeat(400) + '</b>'.repeat(400) + '<p '.repeat(1_800), 3)],
+    ['quebras seguidas', () => prose(`x${'<br>'.repeat(16_000)}x`, 3)],
+    ['texto puro', () => plain('<'.repeat(64_000))],
+  ]
+
+  for (const [name, clean] of cases) {
+    const start = performance.now()
+    clean()
+    assert.ok(performance.now() - start < 100, name)
+  }
+})
+
 test('texto puro: saem as tags e as entidades viram letras', () => {
   assert.equal(
     plain('<p>Cole&ccedil;&atilde;o&nbsp;de <b>VER&Atilde;O</b> &amp; inverno &#8211; 50&#37; &ordm; &lt;novo&gt; &#x1F45C; &inexistente; &#99999999;</p>'),
