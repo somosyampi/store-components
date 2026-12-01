@@ -21,6 +21,7 @@ test('HTML do lojista: saem as quebras e os blocos vazios usados como espaçamen
   )
 
   assert.equal(prose('<p>Um parágrafo.</p><h4>Sub</h4><p>Outro, com<br>quebra.</p>', 3), '<p>Um parágrafo.</p><h3>Sub</h3><p>Outro, com<br>quebra.</p>')
+  assert.equal(prose('<div title="1 < 2">&nbsp;</div><div title="1 < 2"><br>Texto</div>', 3), '<div title="1 < 2">Texto</div>')
 })
 
 test('HTML do lojista: o tempo acompanha o tamanho, também no HTML montado para travar a limpeza', () => {
@@ -45,6 +46,7 @@ test('texto puro: saem as tags e as entidades viram letras', () => {
     'Coleção de VERÃO & inverno – 50% º <novo> 👜 &inexistente; &#99999999;',
   )
   assert.equal(plain('Tom &amp;amp; Jerry'), 'Tom &amp; Jerry')
+  assert.equal(plain('<span title="1 < 2">Texto</span> <a title="1 > 2">fim</a> 2 < 3'), 'Texto fim 2 < 3')
 })
 
 test('vídeo: o id sai de qualquer endereço do YouTube', () => {
