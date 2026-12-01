@@ -16,9 +16,10 @@ const NAMED: Record<string, string> = {
   lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', laquo: '«', raquo: '»', ordm: 'º', ordf: 'ª', deg: '°', sup2: '²',
 }
 
-export const plain = (html: string) =>
-  html
-    .replace(/<[^<>"]+(?:"[^"]*"[^<>"]*)*>/g, ' ')
+export const plain = (html: string) => {
+  // Depois do último >, nenhum < fecha uma tag: sem o corte, cada < dali leria o resto do texto.
+  const end = html.lastIndexOf('>') + 1
+  return `${html.slice(0, end).replace(/<[^>]+>/g, ' ')}${html.slice(end)}`
     // ponytail: uma entidade fora da lista segue como veio; para cobrir todas, use um pacote como `he`.
     .replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z])(acute|grave|circ|tilde|uml|cedil)|(\w+));/gi, (entity, decimal, hex, letter, mark, name) => {
       if (letter) return (letter + MARKS[mark.toLowerCase()]).normalize('NFC')
@@ -28,13 +29,14 @@ export const plain = (html: string) =>
     })
     .replace(/\s+/g, ' ')
     .trim()
+}
 
 // Sai só o espaçamento do editor visual: o resto do HTML do lojista segue como veio, como na vitrine oficial.
 export const prose = (html: string, level: 2 | 3) => {
   // Aqui dentro, e não no topo do arquivo, para não irem ao navegador junto com `brl`.
   const SPACE = String.raw`(?:\s|&nbsp;)*`
   const BREAKS = String.raw`(?:<br\s*\/?>${SPACE})+`
-  const ATTRIBUTES = String.raw`[^<>"]*(?:"[^"]*"[^<>"]*)*`
+  const ATTRIBUTES = String.raw`[^<>"']*(?:(?:"[^"]*"|'[^']*')[^<>"']*)*`
   const BLOCK = String.raw`<\/?(?:blockquote|div|h[1-6]|hr|li|ol|p|table|tbody|thead|tr|td|th|ul)\b${ATTRIBUTES}>`
   const HOLLOW = new RegExp(String.raw`<(span|strong|em|b|i|u|font|p|div)\b${ATTRIBUTES}>((?:\s|&nbsp;|<br\s*\/?>)*)<\/\1>`, 'gi')
 
