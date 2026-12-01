@@ -46,11 +46,14 @@ async function get<T>({ endpoint, storeId, signal }: Source, path: string, param
   return response.json()
 }
 
+// Os termos vêm do que os visitantes buscaram, sem filtro: sai o que não tem cara de busca, como endereço, e-mail, telefone ou documento.
+const isTerm = (term: unknown): term is string => typeof term === 'string' && /^[\p{L}\d '&+,-]{2,40}$/u.test(term) && term.replace(/\D/g, '').length < 8
+
 // Sem `q`, devolve os termos mais buscados da loja.
 export async function suggest(source: Source, q = ''): Promise<string[]> {
   const { data } = await get<{ data: unknown }>(source, 'products/suggestions', q ? [['q', q]] : [])
 
-  return Array.isArray(data) ? [...new Set(data.filter((term) => typeof term === 'string'))].slice(0, 9) : []
+  return Array.isArray(data) ? [...new Set(data.filter(isTerm))].slice(0, 9) : []
 }
 
 // Sem termo, /products não registra nada.
