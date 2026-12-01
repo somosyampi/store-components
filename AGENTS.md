@@ -61,7 +61,8 @@ acessibilidade. Por isso:
 - Só três módulos chamam a rede. `cart.ts` fala com o checkout pelo navegador; o teste troca a
   rede por respostas no formato dele. O token do carrinho é também a sessão do Ana
   (`yampi_session`, que o script da plataforma grava), como na vitrine oficial: é o que liga a
-  visita à compra. Quem tem o token lê o carrinho e os dados de quem preencheu o checkout, então
+  visita à compra. O carrinho só a adota com a forma do token que ele cria, 40 dígitos
+  hexadecimais. Quem tem o token lê o carrinho e os dados de quem preencheu o checkout, então
   ele não vai a nenhum outro lugar. `search.ts` usa o serviço de busca da Yampi: a rota
   `/products` com termo registra o termo entre os "mais buscados" da loja, em produção. Por
   isso as sugestões usam `/products/suggestions`, o teste troca a rede por uma resposta de
