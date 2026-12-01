@@ -46,7 +46,7 @@ async function get<T>({ endpoint, storeId, signal }: Source, path: string, param
   return response.json()
 }
 
-// Os termos vêm do que os visitantes buscaram, sem filtro: sai o que não tem cara de busca, como endereço, e-mail, telefone ou documento.
+// Os termos vêm do que os visitantes buscaram, sem filtro: sai o que não tem cara de busca, como link, e-mail, telefone ou documento.
 const isTerm = (term: unknown): term is string => typeof term === 'string' && /^[\p{L}\d '&+,-]{2,40}$/u.test(term) && term.replace(/\D/g, '').length < 8
 
 // Sem `q`, devolve os termos mais buscados da loja.
