@@ -3,7 +3,7 @@
 import Form from 'next/form'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useId, useState, type KeyboardEvent } from 'react'
-import { suggest } from '../lib/search'
+import { suggest, topTerms } from '../lib/search'
 import { SearchIcon } from './icons'
 
 const LABELS = {
@@ -20,6 +20,7 @@ type Props = {
   storeId: number
   complete?: boolean
   popular?: boolean
+  terms?: string[]
   labels?: Partial<SearchLabels>
 }
 
@@ -36,7 +37,7 @@ function TermFromRoute({ onChange }: { onChange(term: string): void }) {
 }
 
 /** Classes: search, suggestions. De uso geral: icon-button, eyebrow. */
-export function SearchBox({ endpoint, storeId, complete = true, popular = true, labels }: Props) {
+export function SearchBox({ endpoint, storeId, complete = true, popular = true, terms: own = [], labels }: Props) {
   const t = { ...LABELS, ...labels }
   const router = useRouter()
   const list = useId()
@@ -47,7 +48,7 @@ export function SearchBox({ endpoint, storeId, complete = true, popular = true, 
   const [completions, setCompletions] = useState<string[]>([])
   const term = q.trim()
   const typing = term.length > 1
-  const terms = !open ? [] : typing ? (complete ? completions : []) : popular ? (top ?? []) : []
+  const terms = !open ? [] : typing ? (complete ? completions : []) : topTerms(own, popular ? (top ?? []) : [])
 
   useEffect(() => {
     if (!complete || !typing || !open) return

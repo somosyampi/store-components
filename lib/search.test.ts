@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { catalog, hitPrices, search, suggest } from './search.ts'
+import { catalog, hitPrices, search, suggest, topTerms } from './search.ts'
 
 const source = { endpoint: 'https://busca.test', storeId: 7 }
 
@@ -75,6 +75,13 @@ test('sugestões: sai o que não tem cara de termo de busca, como link, e-mail, 
   answering(t, { data: [...dropped, ...kept] })
 
   assert.deepEqual(await suggest(source), kept)
+})
+
+test('termos do campo: os do lojista vêm antes dos mais buscados, sem repetir, até nove', () => {
+  assert.deepEqual(topTerms([' Bolsa ', '', 'Mala de bordo'], ['bolsa', 'sapato', 'MALA DE BORDO']), ['Bolsa', 'Mala de bordo', 'sapato'])
+  assert.deepEqual(topTerms([], ['bolsa', 'sapato']), ['bolsa', 'sapato'])
+  assert.deepEqual(topTerms(['bolsa'], []), ['bolsa'])
+  assert.deepEqual(topTerms(Array.from({ length: 12 }, (_, index) => `termo ${index}`), ['bolsa']), Array.from({ length: 9 }, (_, index) => `termo ${index}`))
 })
 
 test('catálogo: percorre as páginas sem termo, que é o que não registra busca', async (t) => {
