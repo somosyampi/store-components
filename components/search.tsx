@@ -2,7 +2,7 @@
 
 import Form from 'next/form'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useId, useState, type KeyboardEvent } from 'react'
+import { Suspense, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { suggest, topTerms } from '../lib/search'
 import { SearchIcon } from './icons'
 
@@ -21,6 +21,8 @@ type Props = {
   complete?: boolean
   popular?: boolean
   terms?: string[]
+  /** O id do popover em que o campo fica: ao abrir, o campo recebe o foco, e o Escape o fecha. */
+  panel?: string
   labels?: Partial<SearchLabels>
 }
 
@@ -37,10 +39,11 @@ function TermFromRoute({ onChange }: { onChange(term: string): void }) {
 }
 
 /** Classes: search, suggestions. De uso geral: icon-button, eyebrow. */
-export function SearchBox({ endpoint, storeId, complete = true, popular = true, terms: own = [], labels }: Props) {
+export function SearchBox({ endpoint, storeId, complete = true, popular = true, terms: own = [], panel, labels }: Props) {
   const t = { ...LABELS, ...labels }
   const router = useRouter()
   const list = useId()
+  const field = useRef<HTMLInputElement>(null)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -70,6 +73,17 @@ export function SearchBox({ endpoint, storeId, complete = true, popular = true, 
     }
   }, [complete, term, typing, open, endpoint, storeId])
 
+  // O popover não leva o foco para dentro dele, e um autoFocus o tiraria da página quando a ilha é montada.
+  useEffect(() => {
+    const element = panel ? document.getElementById(panel) : null
+    const focus = (event: Event) => {
+      if ((event as ToggleEvent).newState === 'open') field.current?.focus()
+    }
+    element?.addEventListener('toggle', focus)
+
+    return () => element?.removeEventListener('toggle', focus)
+  }, [panel])
+
   function onFocus() {
     setOpen(true)
     if (popular && top === null) {
@@ -86,9 +100,13 @@ export function SearchBox({ endpoint, storeId, complete = true, popular = true, 
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape') {
-      // Sem o preventDefault, o navegador apagaria o campo de uma vez e a lista reabriria.
+      // Sem o preventDefault, o navegador apagaria o campo de uma vez e a lista reabriria; com ele, o painel não fecha sozinho.
       event.preventDefault()
-      if (!terms.length) setQ('')
+      if (!terms.length) {
+        setQ('')
+        const element = panel ? document.getElementById(panel) : null
+        if (element?.matches(':popover-open')) element.hidePopover()
+      }
       setOpen(false)
       return
     }
@@ -117,6 +135,7 @@ export function SearchBox({ endpoint, storeId, complete = true, popular = true, 
         <TermFromRoute onChange={setQ} />
       </Suspense>
       <input
+        ref={field}
         type="search"
         name="q"
         value={q}
