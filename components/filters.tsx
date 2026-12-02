@@ -63,7 +63,7 @@ function Options({ group, state, href }: Links & { group: Facet }) {
           <Link href={href(toggleFilter(state, group.param, option.value))} rel="nofollow" scroll={false} aria-current={isOn(state, group, option.value) ? 'true' : undefined}>
             {option.color ? <span className="swatch" style={{ background: option.color }} /> : <span className="check" />}
             {option.label}
-            {option.count !== undefined && <span className="note">{option.count}</span>}
+            {option.count !== undefined && <span className="note"> {option.count}</span>}
           </Link>
         </li>
       ))}
@@ -125,7 +125,7 @@ export function FilterBar({ facets, state, base, extra, labels }: Omit<Props, 't
           <details key={group.param + group.label} className="filter-drop" name={`${FILTERS_ID}-no-topo`}>
             <summary>
               {group.label}
-              {count > 0 && <span className="filters-count">{count}</span>}
+              {count > 0 && <span className="filters-count"> {count}</span>}
             </summary>
             <Options group={group} state={state} href={href} />
           </details>
