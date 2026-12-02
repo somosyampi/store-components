@@ -52,4 +52,4 @@ npm install && npm test && npm run typecheck   # com Node 22.18 ou mais novo
 O [AGENTS.md](AGENTS.md) diz como trabalhar no pacote e como sai cada versão. Usam o pacote o
 [headless-store](https://github.com/somosyampi/headless-store), em Next, e os temas da vitrine nova,
 como o [tema-eleganzio](https://github.com/somosyampi/tema-eleganzio), feito com o
-[storefront-core](https://github.com/somosyampi/storefront-core). Os três ainda são privados.
+[storefront-core](https://github.com/somosyampi/storefront-core). O headless-store e o tema-eleganzio ainda são privados.
