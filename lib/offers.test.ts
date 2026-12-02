@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buyable, cashbackOffer, cashbackText, comboChoice, comboOffer, kitPrice, quantityTiers, tierOffer, toKits, type Bundle, type Combo, type Tier } from './offers.ts'
+import { buyable, cashbackOffer, cashbackText, comboChoice, comboOffer, kitPrice, quantityTiers, spendTiers, tierOffer, toKits, type Bundle, type Combo, type Tier } from './offers.ts'
 
 test('desconto por quantidade: faixas da API e o valor que o carrinho cobra', () => {
   const tiers = quantityTiers({
@@ -26,6 +26,31 @@ test('desconto por quantidade: faixas da API e o valor que o carrinho cobra', ()
   assert.deepEqual(tierOffer(tiers[1], 100), { total: 270, saving: 30 })
   const lot: Tier = { quantity: 3, mode: 'group', value: 250 }
   assert.deepEqual(tierOffer(lot, 100), { total: 250, saving: 50 })
+})
+
+test('desconto pelo valor da compra: as faixas dos dois modelos da API, em ordem', () => {
+  const tiers = spendTiers({
+    progressive_discounts: [
+      { discount_type: 'value', min_quantity: 0, min_value: '200.00', max_value: '499.99', percent: 5 },
+      { discount_type: 'value', min_quantity: 0, min_value: 500, max_value: 0, percent: 10 },
+      { discount_type: 'quantity', min_quantity: 3, percent: 10 },
+    ],
+    buy_x_pay_y: [
+      { entry_condition_type: 'amount', entry_condition_value: 300, specification: { price_mode: 'percent', price: 8, tiers: [] } },
+      { entry_condition_type: 'amount', entry_condition_value: 1000, specification: { price_mode: 'percent', price: null, tiers: [{ min_value: 1000, price: 12 }, { min_value: 2000, price: 15 }] } },
+      { entry_condition_type: 'amount', entry_condition_value: 50, specification: { price_mode: 'percent', price: 0, tiers: [] } },
+      { entry_condition_type: 'quantity', entry_condition_value: 2, specification: { price_mode: 'percent', price: 5, tiers: [] } },
+    ],
+  })
+
+  assert.deepEqual(tiers, [
+    { min: 200, max: 499.99, percent: 5 },
+    { min: 300, percent: 8 },
+    { min: 500, percent: 10 },
+    { min: 1000, percent: 12 },
+    { min: 2000, percent: 15 },
+  ])
+  assert.deepEqual(spendTiers({}), [])
 })
 
 test('kit: o preço de cada item segue a regra do kit', () => {

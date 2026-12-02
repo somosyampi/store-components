@@ -9,7 +9,7 @@ export type Tier = {
 
 /** GET …/products/{id}/discounts */
 export type Discounts = {
-  progressive_discounts?: { discount_type: string; min_quantity: number; percent: number }[]
+  progressive_discounts?: { discount_type: string; min_quantity: number; min_value?: number | string; max_value?: number | string; percent: number }[]
   buy_x_pay_y?: {
     entry_condition_type: string
     entry_condition_value: number
@@ -17,7 +17,7 @@ export type Discounts = {
   }[]
 }
 
-// ponytail: só as faixas por quantidade; as por valor da compra e o "compre X leve Y" o carrinho aplica sem anúncio.
+// ponytail: o "compre X leve Y" o carrinho aplica sem anúncio; anunciá-lo pede ler `buy_x_get_y` aqui.
 export function quantityTiers({ progressive_discounts = [], buy_x_pay_y = [] }: Discounts): Tier[] {
   const legacy = progressive_discounts
     .filter((discount) => discount.discount_type === 'quantity')
@@ -32,6 +32,24 @@ export function quantityTiers({ progressive_discounts = [], buy_x_pay_y = [] }: 
   })
 
   return [...legacy, ...tiered].filter((tier) => tier.quantity > 1 && tier.value > 0).sort((a, b) => a.quantity - b.quantity)
+}
+
+/** Em reais: a faixa vale para a compra inteira, a partir de `min`. */
+export type SpendTier = { min: number; max?: number; percent: number }
+
+export function spendTiers({ progressive_discounts = [], buy_x_pay_y = [] }: Discounts): SpendTier[] {
+  const legacy = progressive_discounts
+    .filter((discount) => discount.discount_type === 'value')
+    .map((discount): SpendTier => ({ min: Number(discount.min_value), ...(Number(discount.max_value) > 0 && { max: Number(discount.max_value) }), percent: Number(discount.percent) }))
+
+  const tiered = buy_x_pay_y.flatMap(({ entry_condition_type, entry_condition_value, specification }) => {
+    if (entry_condition_type !== 'amount' || specification?.price_mode !== 'percent') return []
+    const tiers = specification.tiers.length ? specification.tiers : [{ min_value: entry_condition_value, price: specification.price ?? 0 }]
+
+    return tiers.map((tier): SpendTier => ({ min: Number(tier.min_value), percent: Number(tier.price) }))
+  })
+
+  return [...legacy, ...tiered].filter((tier) => tier.min >= 0 && tier.percent > 0).sort((a, b) => a.min - b.min)
 }
 
 export function tierOffer(tier: Tier, price: number) {
