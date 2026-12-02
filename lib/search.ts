@@ -55,12 +55,12 @@ const SUGGESTIONS = 9
 export async function suggest(source: Source, q = ''): Promise<string[]> {
   const { data } = await get<{ data: unknown }>(source, 'products/suggestions', q ? [['q', q]] : [])
 
-  return Array.isArray(data) ? [...new Set(data.filter(isTerm))].slice(0, SUGGESTIONS) : []
+  return Array.isArray(data) ? [...new Set(data.map((term) => (typeof term === 'string' ? term.trim() : term)).filter(isTerm))].slice(0, SUGGESTIONS) : []
 }
 
 export function topTerms(own: string[], popular: string[]) {
   const terms = new Map<string, string>()
-  for (const term of [...own.map((term) => term.trim()), ...popular]) if (term && !terms.has(term.toLowerCase())) terms.set(term.toLowerCase(), term)
+  for (const term of [...own, ...popular].map((term) => term.trim())) if (term && !terms.has(term.toLowerCase())) terms.set(term.toLowerCase(), term)
 
   return [...terms.values()].slice(0, SUGGESTIONS)
 }

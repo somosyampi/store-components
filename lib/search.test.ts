@@ -77,9 +77,16 @@ test('sugestões: sai o que não tem cara de termo de busca, como link, e-mail, 
   assert.deepEqual(await suggest(source), kept)
 })
 
+test('sugestões: os termos chegam sem os espaços das pontas, e o que só tem espaço sai', async (t) => {
+  answering(t, { data: [' bolsa ', '   ', 'bolsa', 'sapato '] })
+
+  assert.deepEqual(await suggest(source), ['bolsa', 'sapato'])
+})
+
 test('termos do campo: os do lojista vêm antes dos mais buscados, sem repetir, até nove', () => {
   assert.deepEqual(topTerms([' Bolsa ', '', 'Mala de bordo'], ['bolsa', 'sapato', 'MALA DE BORDO']), ['Bolsa', 'Mala de bordo', 'sapato'])
   assert.deepEqual(topTerms([], ['bolsa', 'sapato']), ['bolsa', 'sapato'])
+  assert.deepEqual(topTerms([], [' bolsa ', '  ', 'bolsa']), ['bolsa'])
   assert.deepEqual(topTerms(['bolsa'], []), ['bolsa'])
   assert.deepEqual(topTerms(Array.from({ length: 12 }, (_, index) => `termo ${index}`), ['bolsa']), Array.from({ length: 9 }, (_, index) => `termo ${index}`))
 })
