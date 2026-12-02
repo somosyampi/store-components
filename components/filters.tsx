@@ -22,6 +22,10 @@ type Props = {
   base: string
   extra?: Record<string, string>
   total: number
+  /** Quantos grupos, a partir do primeiro, começam abertos. */
+  open?: number
+  /** Um grupo aberto por vez, como num acordeão. */
+  exclusive?: boolean
   labels?: Partial<FiltersLabels>
 }
 
@@ -29,7 +33,7 @@ type Props = {
  * Classes: filters, filters-head, filters-selected, filters-clear, filter, swatch, check,
  * filters-done. De uso geral: icon-button, button, note.
  */
-export function Filters({ facets, state, base, extra, total, labels }: Props) {
+export function Filters({ facets, state, base, extra, total, open = Infinity, exclusive = false, labels }: Props) {
   if (!facets.length) return null
 
   const t = { ...FILTERS_LABELS, ...labels }
@@ -69,8 +73,8 @@ export function Filters({ facets, state, base, extra, total, labels }: Props) {
         </ul>
       )}
 
-      {facets.map((group) => (
-        <details key={group.param + group.label} className="filter" open>
+      {facets.map((group, index) => (
+        <details key={group.param + group.label} className="filter" open={index < open} name={exclusive ? FILTERS_ID : undefined}>
           <summary>{group.label}</summary>
           <ul>
             {group.options.map((option) => (
