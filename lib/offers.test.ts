@@ -159,4 +159,5 @@ test('cashback: o texto em percentual, em reais ou em reais só a partir do limi
   assert.equal(cashbackText(offer(0.05), 'value'), '5%')
   assert.equal(cashbackText({ percent: 5, min: 100 }, 'value'), '5%')
   assert.equal(cashbackText({ percent: 2.5, value: 1 }), '2,5%')
+  assert.equal(cashbackText({ percent: 0.0001, min: 100 }), '0,0001%')
 })

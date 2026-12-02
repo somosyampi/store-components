@@ -1,4 +1,5 @@
 import { brl, cents } from './format.ts'
+import { fill } from './labels.ts'
 
 export type Tier = {
   quantity: number
@@ -79,7 +80,7 @@ export function cashbackOffer(price: number, rules: Cashback[] = []): CashbackOf
 
 // Abaixo da faixa, o valor depende da compra inteira: só o percentual é certo.
 export const cashbackText = (offer: CashbackOffer, format: 'auto' | 'percent' | 'value' = 'percent', threshold = 5) =>
-  'value' in offer && offer.value > 0 && (format === 'value' || (format === 'auto' && offer.value >= threshold)) ? brl(offer.value) : `${offer.percent.toLocaleString('pt-BR')}%`
+  'value' in offer && offer.value > 0 && (format === 'value' || (format === 'auto' && offer.value >= threshold)) ? brl(offer.value) : fill('{percent}%', { percent: offer.percent })
 
 /** GET …/products/{id}/combos */
 export type Combo = {
