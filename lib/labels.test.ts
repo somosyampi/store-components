@@ -14,3 +14,8 @@ test('textos: as chaves viram valores e o plural segue a quantidade', () => {
   assert.equal(plural('{count} produto', '{count} produtos', 0), '0 produtos')
   assert.equal(plural('Abrir {what}, {count} item', 'Abrir {what}, {count} itens', 3, { what: 'sacola' }), 'Abrir sacola, 3 itens')
 })
+
+test('textos: número quebrado sai com vírgula, e inteiro, sem separador de milhar', () => {
+  assert.equal(fill('{percent}% off', { percent: 2.5 }), '2,5% off')
+  assert.equal(fill('© {year}', { year: 2026 }), '© 2026')
+})

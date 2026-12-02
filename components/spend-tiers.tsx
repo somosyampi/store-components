@@ -27,8 +27,8 @@ export function SpendTiers({ tiers, labels }: Props) {
         {tiers.map((tier) => (
           <li key={`${tier.min}-${tier.percent}`}>
             {tier.max === undefined
-              ? fill(t.tier, { min: brl(tier.min), percent: tier.percent.toLocaleString('pt-BR') })
-              : fill(t.range, { min: brl(tier.min), max: brl(tier.max), percent: tier.percent.toLocaleString('pt-BR') })}
+              ? fill(t.tier, { min: brl(tier.min), percent: tier.percent })
+              : fill(t.range, { min: brl(tier.min), max: brl(tier.max), percent: tier.percent })}
           </li>
         ))}
       </ul>
