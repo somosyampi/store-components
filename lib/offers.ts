@@ -1,4 +1,4 @@
-import { cents } from './format.ts'
+import { brl, cents } from './format.ts'
 
 export type Tier = {
   quantity: number
@@ -47,8 +47,21 @@ export const kitPrice = (item: { price_type: string; price: number; discount: nu
 /** As regras de cashback da loja, do whois (`cashbacks`); os valores podem vir como texto. */
 export type Cashback = { percent_amount: number | string; min_amount: number | string; max_amount: number | string }
 
-export const cashbackFor = (price: number, rules: Cashback[] = []) =>
-  Number(rules.find((rule) => price >= Number(rule.min_amount) && price <= Number(rule.max_amount))?.percent_amount) || 0
+/** `value` é o cashback do preço; `min`, o valor da compra a partir do qual a faixa vale, quando o preço fica abaixo dela. */
+export type CashbackOffer = { percent: number; value: number } | { percent: number; min: number }
+
+export function cashbackOffer(price: number, rules: Cashback[] = []): CashbackOffer | null {
+  const ranges = rules.map((rule) => ({ percent: Number(rule.percent_amount), min: Number(rule.min_amount), max: Number(rule.max_amount) })).filter((range) => range.percent > 0)
+  const hit = ranges.find((range) => price >= range.min && price <= range.max)
+  if (hit) return { percent: hit.percent, value: cents((hit.percent / 100) * price) }
+  const next = ranges.filter((range) => range.min > price).sort((a, b) => a.min - b.min)[0]
+
+  return next ? { percent: next.percent, min: next.min } : null
+}
+
+// Abaixo da faixa, o valor depende da compra inteira: só o percentual é certo.
+export const cashbackText = (offer: CashbackOffer, format: 'auto' | 'percent' | 'value' = 'percent', threshold = 5) =>
+  'value' in offer && offer.value > 0 && (format === 'value' || (format === 'auto' && offer.value >= threshold)) ? brl(offer.value) : `${offer.percent.toLocaleString('pt-BR')}%`
 
 /** GET …/products/{id}/combos */
 export type Combo = {

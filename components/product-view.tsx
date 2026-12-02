@@ -6,7 +6,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { cleanAnswer, mustFill, toCustomization } from '../lib/cart'
 import { brl } from '../lib/format'
 import { fill, plural } from '../lib/labels'
-import { cashbackFor, tierOffer, type Cashback, type Tier } from '../lib/offers'
+import { cashbackOffer, cashbackText, tierOffer, type Cashback, type Tier } from '../lib/offers'
 import { canPick, pickedOf, skuFor, skuPrices, soldOut } from '../lib/sku'
 import type { Flag, Image as Photo, Installment, Prices, Ratings, Sku, Variation } from '../lib/types'
 import { useCart } from './cart'
@@ -31,7 +31,8 @@ const LABELS = {
   installments: 'ou {text}',
   allInstallments: 'Ver parcelas',
   installmentTotal: 'total de {value}',
-  cashback: 'Ganhe {percent}% de cashback',
+  cashback: 'Ganhe {cashback} de cashback',
+  cashbackFrom: 'Ganhe {cashback} de cashback em compras a partir de {min}',
   lowStock_one: 'Resta {count} unidade',
   lowStock_other: 'Restam {count} unidades',
   pix: 'no Pix',
@@ -67,6 +68,12 @@ type Props = {
   /** De `checkoutPrices` (lib/prices.ts), não do catálogo. */
   installments?: Installment[]
   cashbacks?: Cashback[]
+  /** `auto` mostra o cashback em reais quando ele chega a `cashbackThreshold`, e em percentual quando não chega. */
+  cashbackFormat?: 'auto' | 'percent' | 'value'
+  /** Em reais. */
+  cashbackThreshold?: number
+  /** Abaixo da primeira faixa de cashback, avisa o valor da compra a partir do qual ela vale. */
+  cashbackFrom?: boolean
   /** Com até quantas unidades em estoque o SKU escolhido avisa que está acabando; 0 desliga. */
   lowStock?: number
   groups?: Sibling[]
@@ -101,7 +108,7 @@ function SkuFromUrl({ skus, variations, onPick }: { skus: Sku[]; variations: Var
 /**
  * Classes: product, gallery, gallery-main, gallery-thumbs, zoom, zoom-stage (com data-in quando
  * ampliada), zoom-photo, zoom-controls, product-info, product-rating, product-facts, product-price, installments,
- * cashback, pix, options, tiers, tiers-title, customizations, stock-low, buy e as de Flags, Rating e Groups. De uso geral: eyebrow, note, saving, tag,
+ * cashback, cashback-from, pix, options, tiers, tiers-title, customizations, stock-low, buy e as de Flags, Rating e Groups. De uso geral: eyebrow, note, saving, tag,
  * icon-button, button, sr-only. Enquanto está na tela, o <html> leva `data-buy-bar`.
  */
 export function ProductView({
@@ -117,6 +124,9 @@ export function ProductView({
   warranty = 0,
   installments = [],
   cashbacks,
+  cashbackFormat = 'percent',
+  cashbackThreshold = 5,
+  cashbackFrom = false,
   lowStock = 5,
   groups = [],
   sizes = '(min-width: 900px) 50vw, 100vw',
@@ -168,7 +178,7 @@ export function ProductView({
   // ponytail: SKU com preço próprio fica sem parcelas: a API de preços do checkout responde pelo produto.
   const samePrice = price.price === prices.price
   const installmentText = samePrice ? prices.installments?.data?.text : undefined
-  const cashback = cashbackFor(price.price, cashbacks)
+  const cashback = cashbackOffer(price.price, cashbacks)
   const stock = sku?.total_in_stock ?? 0
   const customizations = facts?.customizations?.data ?? []
   const optional = !!facts?.allow_sell_without_customization
@@ -331,7 +341,12 @@ export function ProductView({
               <span className="tag">{fill(t.off, { percent: price.pix.discount_percent })}</span>
             </p>
           )}
-          {cashback > 0 && <p className="cashback">{fill(t.cashback, { percent: cashback })}</p>}
+          {cashback && 'value' in cashback && (
+            <p className="cashback">{fill(t.cashback, { cashback: cashbackText(cashback, cashbackFormat, cashbackThreshold), percent: cashback.percent, value: brl(cashback.value) })}</p>
+          )}
+          {cashback && 'min' in cashback && cashbackFrom && (
+            <p className="cashback cashback-from">{fill(t.cashbackFrom, { cashback: cashbackText(cashback), percent: cashback.percent, min: brl(cashback.min) })}</p>
+          )}
         </div>
 
         <Groups products={groups} title={t.groups} />
