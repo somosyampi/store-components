@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { prose } from '../lib/format'
 import { fill, plural } from '../lib/labels'
 import { SORTS, listingHref, type Facet, type ListingState, type Sort } from '../lib/routes'
@@ -35,6 +35,7 @@ type Props = {
   base: string
   extra?: Record<string, string>
   facets: Facet[]
+  filters?: Pick<ComponentProps<typeof Filters>, 'open' | 'exclusive'>
   trail?: Crumb[]
   siteUrl?: string
   description?: string | null
@@ -53,7 +54,7 @@ type Props = {
  * Classes: page, listing-head, sorts, filters-open, listing-body, empty, pagination, prose,
  * listing-about, note; mais as de Crumbs, Filters e ProductGrid.
  */
-export function Listing({ title, state, base, extra, facets, trail = [], siteUrl, description, sorts = Object.keys(SORTS) as Sort[], quickBuy, eager = 4, sizes, labels, cardLabels, children, products, total, pages }: Props) {
+export function Listing({ title, state, base, extra, facets, filters, trail = [], siteUrl, description, sorts = Object.keys(SORTS) as Sort[], quickBuy, eager = 4, sizes, labels, cardLabels, children, products, total, pages }: Props) {
   const t = { ...LISTING_LABELS, ...labels }
   const href = (next: ListingState) => listingHref(base, next, extra)
   const options: [Sort | undefined, string][] = [[undefined, t.featured], ...sorts.map((sort): [Sort, string] => [sort, t[`sort_${sort}`]])]
@@ -84,7 +85,7 @@ export function Listing({ title, state, base, extra, facets, trail = [], siteUrl
       </nav>
 
       <div className="listing-body">
-        <Filters facets={facets} state={state} base={base} extra={extra} total={total} labels={t} />
+        <Filters facets={facets} state={state} base={base} extra={extra} total={total} {...filters} labels={t} />
 
         <div>
           {products.length > 0 ? <ProductGrid products={products} eager={eager} sizes={sizes} quickBuy={quickBuy} labels={cardLabels} /> : <p className="empty">{t.empty}</p>}

@@ -1,4 +1,5 @@
-import { cents } from './format.ts'
+import { brl, cents } from './format.ts'
+import { fill } from './labels.ts'
 
 export type Tier = {
   quantity: number
@@ -9,7 +10,7 @@ export type Tier = {
 
 /** GET …/products/{id}/discounts */
 export type Discounts = {
-  progressive_discounts?: { discount_type: string; min_quantity: number; percent: number }[]
+  progressive_discounts?: { discount_type: string; min_quantity: number; min_value?: number | string; max_value?: number | string; percent: number }[]
   buy_x_pay_y?: {
     entry_condition_type: string
     entry_condition_value: number
@@ -17,7 +18,7 @@ export type Discounts = {
   }[]
 }
 
-// ponytail: só as faixas por quantidade; as por valor da compra e o "compre X leve Y" o carrinho aplica sem anúncio.
+// ponytail: o "compre X leve Y" o carrinho aplica sem anúncio; anunciá-lo pede ler `buy_x_get_y` aqui.
 export function quantityTiers({ progressive_discounts = [], buy_x_pay_y = [] }: Discounts): Tier[] {
   const legacy = progressive_discounts
     .filter((discount) => discount.discount_type === 'quantity')
@@ -34,6 +35,24 @@ export function quantityTiers({ progressive_discounts = [], buy_x_pay_y = [] }: 
   return [...legacy, ...tiered].filter((tier) => tier.quantity > 1 && tier.value > 0).sort((a, b) => a.quantity - b.quantity)
 }
 
+/** Em reais: a faixa vale para a compra inteira, a partir de `min`. */
+export type SpendTier = { min: number; max?: number; percent: number }
+
+export function spendTiers({ progressive_discounts = [], buy_x_pay_y = [] }: Discounts): SpendTier[] {
+  const legacy = progressive_discounts
+    .filter((discount) => discount.discount_type === 'value')
+    .map((discount): SpendTier => ({ min: Number(discount.min_value), ...(Number(discount.max_value) > 0 && { max: Number(discount.max_value) }), percent: Number(discount.percent) }))
+
+  const tiered = buy_x_pay_y.flatMap(({ entry_condition_type, entry_condition_value, specification }) => {
+    if (entry_condition_type !== 'amount' || specification?.price_mode !== 'percent') return []
+    const tiers = specification.tiers.length ? specification.tiers : [{ min_value: entry_condition_value, price: specification.price ?? 0 }]
+
+    return tiers.map((tier): SpendTier => ({ min: Number(tier.min_value), percent: Number(tier.price) }))
+  })
+
+  return [...legacy, ...tiered].filter((tier) => tier.min >= 0 && tier.percent > 0).sort((a, b) => a.min - b.min)
+}
+
 export function tierOffer(tier: Tier, price: number) {
   const full = price * tier.quantity
   const total = cents(tier.mode === 'percent' ? full * (1 - tier.value / 100) : tier.mode === 'unit' ? tier.value * tier.quantity : tier.value)
@@ -47,8 +66,21 @@ export const kitPrice = (item: { price_type: string; price: number; discount: nu
 /** As regras de cashback da loja, do whois (`cashbacks`); os valores podem vir como texto. */
 export type Cashback = { percent_amount: number | string; min_amount: number | string; max_amount: number | string }
 
-export const cashbackFor = (price: number, rules: Cashback[] = []) =>
-  Number(rules.find((rule) => price >= Number(rule.min_amount) && price <= Number(rule.max_amount))?.percent_amount) || 0
+/** `value` é o cashback do preço; `min`, o valor da compra a partir do qual a faixa vale, quando o preço fica abaixo dela. */
+export type CashbackOffer = { percent: number; value: number } | { percent: number; min: number }
+
+export function cashbackOffer(price: number, rules: Cashback[] = []): CashbackOffer | null {
+  const ranges = rules.map((rule) => ({ percent: Number(rule.percent_amount), min: Number(rule.min_amount), max: Number(rule.max_amount) })).filter((range) => range.percent > 0)
+  const hit = ranges.find((range) => price >= range.min && price <= range.max)
+  if (hit) return { percent: hit.percent, value: cents((hit.percent / 100) * price) }
+  const next = ranges.filter((range) => range.min > price).sort((a, b) => a.min - b.min)[0]
+
+  return next ? { percent: next.percent, min: next.min } : null
+}
+
+// Abaixo da faixa, o valor depende da compra inteira: só o percentual é certo.
+export const cashbackText = (offer: CashbackOffer, format: 'auto' | 'percent' | 'value' = 'percent', threshold = 5) =>
+  'value' in offer && offer.value > 0 && (format === 'value' || (format === 'auto' && offer.value >= threshold)) ? brl(offer.value) : fill('{percent}%', { percent: offer.percent })
 
 /** GET …/products/{id}/combos */
 export type Combo = {
