@@ -32,7 +32,7 @@ test('desconto pelo valor da compra: as faixas dos dois modelos da API, em ordem
   const tiers = spendTiers({
     progressive_discounts: [
       { discount_type: 'value', min_quantity: 0, min_value: '200.00', max_value: '499.99', percent: 5 },
-      { discount_type: 'value', min_quantity: 0, min_value: 500, max_value: 0, percent: 10 },
+      { discount_type: 'value', min_quantity: 0, min_value: 500, max_value: 999.99, percent: 10 },
       { discount_type: 'quantity', min_quantity: 3, percent: 10 },
     ],
     buy_x_pay_y: [
@@ -46,11 +46,27 @@ test('desconto pelo valor da compra: as faixas dos dois modelos da API, em ordem
   assert.deepEqual(tiers, [
     { min: 200, max: 499.99, percent: 5 },
     { min: 300, percent: 8 },
-    { min: 500, percent: 10 },
+    { min: 500, max: 999.99, percent: 10 },
     { min: 1000, percent: 12 },
     { min: 2000, percent: 15 },
   ])
   assert.deepEqual(spendTiers({}), [])
+})
+
+test('desconto pelo valor da compra: a faixa antiga sem máximo, ou com ele abaixo do mínimo, sai', () => {
+  // A resposta da API para quatro faixas antigas por valor.
+  const period = { start_at: { date: '2026-12-01 14:51:23.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' }, end_at: { date: '2027-01-01 14:51:23.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' } }
+  const progressive_discounts = [
+    { id: 329, min_value: 100, max_value: 299.99, percent: 2, min_quantity: 0, discount_type: 'value', accumulate: false, ...period },
+    { id: 330, min_value: 300, max_value: 99999, percent: 5, min_quantity: 0, discount_type: 'value', accumulate: false, ...period },
+    { id: 331, min_value: 500, max_value: 0, percent: 7, min_quantity: 0, discount_type: 'value', accumulate: false, ...period },
+    { id: 332, min_value: 600, max_value: 550, percent: 8, min_quantity: 0, discount_type: 'value', accumulate: false, ...period },
+  ]
+
+  assert.deepEqual(spendTiers({ progressive_discounts }), [
+    { min: 100, max: 299.99, percent: 2 },
+    { min: 300, max: 99999, percent: 5 },
+  ])
 })
 
 test('kit: o preço de cada item segue a regra do kit', () => {
