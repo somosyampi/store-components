@@ -93,7 +93,7 @@ export function Filters({ facets, state, base, extra, total, open = Infinity, ex
       <Selected facets={facets} state={state} href={href} t={t} />
 
       {facets.map((group, index) => (
-        <details key={group.param + group.label} className="filter" open={index < open} name={exclusive ? FILTERS_ID : undefined}>
+        <details key={group.param + group.label} className="filter" open={index < (exclusive ? Math.min(open, 1) : open)} name={exclusive ? FILTERS_ID : undefined}>
           <summary>{group.label}</summary>
           <Options group={group} state={state} href={href} />
         </details>
