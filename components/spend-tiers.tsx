@@ -4,6 +4,8 @@ import type { SpendTier } from '../lib/offers'
 
 const LABELS = {
   title: 'Desconto pelo valor da compra',
+  /** Vazia, a nota sai: para o desconto que vale na loja toda. */
+  note: 'Em produtos participantes',
   tier: 'A partir de {min}: {percent}% off',
   range: 'De {min} a {max}: {percent}% off',
 }
@@ -14,7 +16,7 @@ type Props = {
   labels?: Partial<SpendTiersLabels>
 }
 
-/** Classes: spend-tiers, spend-tiers-title. De uso geral: eyebrow. */
+/** Classes: spend-tiers, spend-tiers-title, spend-tiers-note. De uso geral: eyebrow, note. */
 export function SpendTiers({ tiers, labels }: Props) {
   if (!tiers.length) return null
 
@@ -23,6 +25,7 @@ export function SpendTiers({ tiers, labels }: Props) {
   return (
     <div className="spend-tiers">
       <p className="eyebrow spend-tiers-title">{t.title}</p>
+      {t.note && <p className="note spend-tiers-note">{t.note}</p>}
       <ul>
         {tiers.map((tier) => (
           <li key={`${tier.min}-${tier.percent}`}>

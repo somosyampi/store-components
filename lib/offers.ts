@@ -35,13 +35,14 @@ export function quantityTiers({ progressive_discounts = [], buy_x_pay_y = [] }: 
   return [...legacy, ...tiered].filter((tier) => tier.quantity > 1 && tier.value > 0).sort((a, b) => a.quantity - b.quantity)
 }
 
-/** Em reais: a faixa vale para a compra inteira, a partir de `min`. */
+/** Em reais, na soma dos itens que participam do desconto: a faixa vale de `min` até `max`, quando há. */
 export type SpendTier = { min: number; max?: number; percent: number }
 
 export function spendTiers({ progressive_discounts = [], buy_x_pay_y = [] }: Discounts): SpendTier[] {
+  // O checkout só aplica a faixa antiga com o total entre min_value e max_value: sem máximo, ou com ele abaixo do mínimo, ela nunca vale.
   const legacy = progressive_discounts
-    .filter((discount) => discount.discount_type === 'value')
-    .map((discount): SpendTier => ({ min: Number(discount.min_value), ...(Number(discount.max_value) > 0 && { max: Number(discount.max_value) }), percent: Number(discount.percent) }))
+    .filter((discount) => discount.discount_type === 'value' && Number(discount.max_value) > 0 && Number(discount.max_value) >= Number(discount.min_value))
+    .map((discount): SpendTier => ({ min: Number(discount.min_value), max: Number(discount.max_value), percent: Number(discount.percent) }))
 
   const tiered = buy_x_pay_y.flatMap(({ entry_condition_type, entry_condition_value, specification }) => {
     if (entry_condition_type !== 'amount' || specification?.price_mode !== 'percent') return []
