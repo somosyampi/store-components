@@ -46,12 +46,14 @@ export function SearchBox({ endpoint, storeId, complete = true, popular = true, 
   const field = useRef<HTMLInputElement>(null)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(-1)
+  const [highlighted, setActive] = useState(-1)
   const [top, setTop] = useState<string[] | null>(null)
   const [completions, setCompletions] = useState<string[]>([])
   const term = q.trim()
   const typing = term.length > 1
   const terms = !open ? [] : typing ? (complete ? completions : []) : topTerms(own, popular ? (top ?? []) : [])
+  // A lista pode encolher sem o campo mudar, quando os termos do lojista mudam: a seleção fica dentro dela.
+  const active = highlighted < terms.length ? highlighted : -1
 
   useEffect(() => {
     if (!complete || !typing || !open) return
