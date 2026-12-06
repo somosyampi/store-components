@@ -241,7 +241,16 @@ export function CartProvider({ checkout, labels, savings, empty, variant, childr
                   <strong role="status">{brl(cart.total)}</strong>
                 </p>
                 <p className="note">{t.note}</p>
-                <button className="button" disabled={busy} onClick={() => api.current && location.assign(api.current.checkoutUrl())}>
+                <button
+                  className="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (!api.current) return
+                    // A plataforma conta a ida ao checkout por este aviso onde o navegador não tem a Navigation API.
+                    dispatchEvent(new Event('yampi:checkout'))
+                    location.assign(api.current.checkoutUrl())
+                  }}
+                >
                   {t.checkout}
                 </button>
               </footer>
