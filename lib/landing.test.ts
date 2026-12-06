@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { countdownEnd, endsAt, timeLeft, visitorsNext } from './landing.ts'
+import { countdownEnd, endsAt, kitTexts, timeLeft, visitorsNext } from './landing.ts'
 
 const at = (iso: string) => Date.parse(iso)
 
@@ -44,4 +44,10 @@ test('pessoas na loja: a faixa invertida vale do menor ao maior, e a de um núme
   assert.equal(visitorsNext({ min: 28, max: 12 }, undefined, () => 0.999), 28)
   assert.equal(visitorsNext({ min: 15, max: 15 }, 15, () => 0.999), 15)
   assert.equal(visitorsNext({ min: 0, max: 0 }), 1)
+})
+
+test('botão do kit: no carrinho, o texto que o tema deu ao kit; na compra direta, o da oferta, sem perder os outros textos', () => {
+  const labels = { add: 'Comprar agora', addKit: 'Adicionar kit à sacola', buyKit: 'Comprar o kit', eyebrow: 'Leve junto' }
+  assert.deepEqual(kitTexts(labels, false), { ...labels, add: 'Adicionar kit à sacola' })
+  assert.deepEqual(kitTexts(labels, true), { ...labels, add: 'Comprar o kit' })
 })

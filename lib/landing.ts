@@ -16,6 +16,9 @@ export type OfferSettings = {
   show_kits?: boolean
 }
 
+// O botão do kit leva o texto do caminho que segue: comprar direto ou pôr no carrinho.
+export const kitTexts = <Labels extends { addKit: string; buyKit: string }>(labels: Labels, direct: boolean) => ({ ...labels, add: direct ? labels.buyKit : labels.addKit })
+
 export type CountdownSettings = { mode?: 'daily' | 'date'; ends_at?: string | null; title?: string; ended?: 'hide' | 'text'; ended_text?: string }
 
 export type VisitorsSettings = { min?: number; max?: number; text?: string }

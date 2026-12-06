@@ -2,15 +2,15 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { CART_TOKEN, checkoutCart, type Group, type Line } from '../lib/cart'
-import { OFFER_ID, type OfferSettings } from '../lib/landing'
+import { OFFER_ID, kitTexts, type OfferSettings } from '../lib/landing'
 import type { Cashback, Kit, SpendTier, Tier } from '../lib/offers'
 import type { Checkout, Flag, Image as Photo, Installment, Prices, Ratings, Sku, Variation } from '../lib/types'
-import { KitOffer } from './kit'
+import { KitOffer, type KitLabels } from './kit'
 import { ProductView, type ProductViewLabels } from './product-view'
-import { SpendTiers } from './spend-tiers'
+import { SpendTiers, type SpendTiersLabels } from './spend-tiers'
 
-const LABELS = { add: 'Comprar agora', kit: 'Comprar o kit', failed: 'Não foi possível seguir para o checkout. Tente de novo.' }
-export type LandingOfferLabels = typeof LABELS & ProductViewLabels
+const LABELS = { add: 'Comprar agora', addKit: 'Adicionar kit ao carrinho', buyKit: 'Comprar o kit', failed: 'Não foi possível seguir para o checkout. Tente de novo.' }
+export type LandingOfferLabels = typeof LABELS & ProductViewLabels & KitLabels & SpendTiersLabels
 
 type Product = {
   name: string
@@ -43,6 +43,7 @@ export function LandingOffer({ settings, product, checkout, cashbacks = [], size
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const direct = settings.after_add !== 'cart'
+  const forKits = kitTexts(t, direct)
   const show = (key: keyof OfferSettings) => settings[key] !== false
 
   // Voltar pelo histórico restaura a página com o botão ainda travado.
@@ -95,16 +96,17 @@ export function LandingOffer({ settings, product, checkout, cashbacks = [], size
             {error}
           </p>
         )}
-        {show('show_spend') && product.spend && <SpendTiers tiers={product.spend} />}
+        {show('show_spend') && product.spend && <SpendTiers tiers={product.spend} labels={t} />}
         {show('show_kits') &&
           product.kits.map((kit) => (
             <KitOffer
               key={kit.id}
               kit={kit}
+              labels={forKits}
               action={
                 direct ? (
                   <button className="button button-ghost" disabled={busy} onClick={() => buy(kit.items.map(({ skuId, quantity }) => ({ skuId, quantity })), { kit: kit.id })}>
-                    {t.kit}
+                    {forKits.add}
                   </button>
                 ) : undefined
               }
