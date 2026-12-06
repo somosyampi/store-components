@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CART_TOKEN, checkoutCart, type Group, type Line } from '../lib/cart'
-import { OFFER_ID, kitTexts, type OfferSettings } from '../lib/landing'
+import { OFFER_ID, buyStraight, kitTexts, type OfferSettings } from '../lib/landing'
 import type { Cashback, Kit, SpendTier, Tier } from '../lib/offers'
 import type { Checkout, Flag, Image as Photo, Installment, Prices, Ratings, Sku, Variation } from '../lib/types'
 import { KitOffer, type KitLabels } from './kit'
@@ -32,19 +32,22 @@ type Props = {
   checkout: Checkout
   cashbacks?: Cashback[]
   sizes?: string
+  kitSizes?: string
   thumb?: { width: number; height: number }
   labels?: Partial<LandingOfferLabels>
   children?: ReactNode
 }
 
 /** Classes: landing-offer e as de ProductView, SpendTiers e KitOffer. De uso geral: alert, button, button-ghost. */
-export function LandingOffer({ settings, product, checkout, cashbacks = [], sizes, thumb, labels, children }: Props) {
+export function LandingOffer({ settings, product, checkout, cashbacks = [], sizes, kitSizes, thumb, labels, children }: Props) {
   const t = { ...LABELS, ...labels, ...(settings.button && { add: settings.button }) }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const direct = settings.after_add !== 'cart'
   const forKits = kitTexts(t, direct)
   const show = (key: keyof OfferSettings) => settings[key] !== false
+
+  const leaving = useRef(new AbortController())
 
   // Voltar pelo histórico restaura a página com o botão ainda travado.
   useEffect(() => {
@@ -53,21 +56,28 @@ export function LandingOffer({ settings, product, checkout, cashbacks = [], size
     return () => removeEventListener('pageshow', restored)
   }, [])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    leaving.current = controller
+    return () => controller.abort()
+  }, [])
+
   async function buy(lines: Line[], group?: Group) {
     setBusy(true)
     setError('')
     const cart = checkoutCart(checkout, t.failed)
-    const result = await cart.add(lines, group)
-    if (result.error) {
-      setError(result.error)
+    const failed = await buyStraight({
+      add: () => cart.add(lines, group),
+      announce: () => dispatchEvent(new Event('yampi:checkout')),
+      go: () => location.assign(cart.checkoutUrl(true)),
+      signal: leaving.current.signal,
+    })
+    if (failed) {
+      setError(failed)
       setBusy(false)
       // ponytail: o CartProvider relê o carrinho pelo aviso de outra aba, que pode ter ficado com parte da adição; dividir o carrinho de vez pede, no CartProvider, uma adição sem a gaveta.
       dispatchEvent(new StorageEvent('storage', { key: CART_TOKEN }))
-      return
     }
-    dispatchEvent(new Event('yampi:checkout'))
-    // ponytail: 300 ms para o script da plataforma mandar o add_to_cart aos pixels antes de a página trocar; um aviso dele no lugar da espera.
-    setTimeout(() => location.assign(cart.checkoutUrl(true)), 300)
   }
 
   return (
@@ -102,6 +112,7 @@ export function LandingOffer({ settings, product, checkout, cashbacks = [], size
             <KitOffer
               key={kit.id}
               kit={kit}
+              sizes={kitSizes}
               labels={forKits}
               action={
                 direct ? (

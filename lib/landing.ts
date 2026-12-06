@@ -1,3 +1,4 @@
+import { fill, plural } from './labels.ts'
 import type { RichText } from './rich-text'
 
 export const OFFER_ID = 'comprar'
@@ -35,7 +36,8 @@ const BRASILIA = 3 * 3_600_000
 
 export function countdownEnd({ mode = 'daily', ends_at }: CountdownSettings, now: number): number | null {
   if (mode === 'daily') return Math.floor((now - BRASILIA) / DAY) * DAY + DAY + BRASILIA
-  const end = ends_at ? Date.parse(ends_at) : Number.NaN
+  // Sem fuso, o Date.parse leria o horário da máquina; o do lojista é o de Brasília.
+  const end = ends_at ? Date.parse(/(Z|[+-]\d{2}:\d{2})$/i.test(ends_at) ? ends_at : `${ends_at}-03:00`) : Number.NaN
   return Number.isFinite(end) ? end : null
 }
 
@@ -57,4 +59,22 @@ export function visitorsNext({ min = 1, max = min }: VisitorsSettings, current?:
   const high = Math.max(low, min, max)
   const next = current === undefined ? low + random() * (high - low + 1) : current - 2 + random() * 5
   return Math.min(high, Math.max(low, Math.floor(next)))
+}
+
+// O texto do lojista marca o número com {quantidade}.
+export const visitorsText = (count: number, text: string | undefined, labels: { text_one: string; text_other: string }) =>
+  text ? fill(text, { count, quantidade: count }) : plural(labels.text_one, labels.text_other, count)
+
+export async function buyStraight({ add, announce, go, signal, wait = 300 }: { add: () => Promise<{ error?: string }>; announce: () => void; go: () => void; signal: AbortSignal; wait?: number }) {
+  const { error } = await add()
+  if (error) return error
+  if (signal.aborted) return null
+  announce()
+  // ponytail: a espera dá tempo ao script da plataforma de mandar o add_to_cart aos pixels; um aviso dele no lugar dela.
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, wait)
+    signal.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true })
+  })
+  if (!signal.aborted) go()
+  return null
 }

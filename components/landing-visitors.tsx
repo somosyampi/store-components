@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { fill } from '../lib/labels'
-import { visitorsNext, type VisitorsSettings } from '../lib/landing'
+import { visitorsNext, visitorsText, type VisitorsSettings } from '../lib/landing'
 
-const LABELS = { text: '{count} pessoas na loja agora' }
+const LABELS = { text_one: '{count} pessoa na loja agora', text_other: '{count} pessoas na loja agora' }
 export type LandingVisitorsLabels = typeof LABELS
 
 /** Classe: landing-visitors. */
@@ -19,6 +18,5 @@ export function LandingVisitors({ settings, labels }: { settings: VisitorsSettin
     return () => clearInterval(timer)
   }, [min, max])
 
-  // O texto do lojista marca o número com {quantidade}.
-  return <p className="landing-visitors">{fill(settings.text || labels?.text || LABELS.text, { count, quantidade: count })}</p>
+  return <p className="landing-visitors">{visitorsText(count, settings.text, { ...LABELS, ...labels })}</p>
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { countdownEnd, endsAt, kitTexts, timeLeft, visitorsNext } from './landing.ts'
+import { buyStraight, countdownEnd, endsAt, kitTexts, timeLeft, visitorsNext, visitorsText } from './landing.ts'
 
 const at = (iso: string) => Date.parse(iso)
 
@@ -50,4 +50,47 @@ test('botão do kit: no carrinho, o texto que o tema deu ao kit; na compra diret
   const labels = { add: 'Comprar agora', addKit: 'Adicionar kit à sacola', buyKit: 'Comprar o kit', eyebrow: 'Leve junto' }
   assert.deepEqual(kitTexts(labels, false), { ...labels, add: 'Adicionar kit à sacola' })
   assert.deepEqual(kitTexts(labels, true), { ...labels, add: 'Comprar o kit' })
+})
+
+test('contagem até uma data sem fuso: vale o horário de Brasília, em qualquer fuso da máquina', () => {
+  const zone = process.env.TZ
+  process.env.TZ = 'UTC'
+  try {
+    assert.equal(countdownEnd({ mode: 'date', ends_at: '2026-12-24T23:59:00' }, 0), at('2026-12-24T23:59:00-03:00'))
+    assert.equal(countdownEnd({ mode: 'date', ends_at: '2026-12-24T23:59' }, 0), at('2026-12-24T23:59:00-03:00'))
+  } finally {
+    process.env.TZ = zone
+  }
+})
+
+test('pessoas na loja: o texto do lojista vale para qualquer número; sem ele, singular e plural', () => {
+  const labels = { text_one: '{count} pessoa na loja agora', text_other: '{count} pessoas na loja agora' }
+  assert.equal(visitorsText(1, '', labels), '1 pessoa na loja agora')
+  assert.equal(visitorsText(12, undefined, labels), '12 pessoas na loja agora')
+  assert.equal(visitorsText(12, '{quantidade} vendo agora', labels), '12 vendo agora')
+})
+
+test('compra direta: só sai para o checkout se a adição deu certo e a oferta ainda está na tela', async () => {
+  const run = async (result: { error?: string }, abort?: 'add' | 'wait') => {
+    const calls: string[] = []
+    const leaving = new AbortController()
+    const done = buyStraight({
+      add: async () => {
+        if (abort === 'add') leaving.abort()
+        return result
+      },
+      announce: () => {
+        calls.push('announce')
+        if (abort === 'wait') leaving.abort()
+      },
+      go: () => calls.push('go'),
+      signal: leaving.signal,
+      wait: 5,
+    })
+    return [await done, calls]
+  }
+  assert.deepEqual(await run({}), [null, ['announce', 'go']])
+  assert.deepEqual(await run({ error: 'Sem estoque' }), ['Sem estoque', []])
+  assert.deepEqual(await run({}, 'add'), [null, []])
+  assert.deepEqual(await run({}, 'wait'), [null, ['announce']])
 })
