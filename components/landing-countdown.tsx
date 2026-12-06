@@ -32,10 +32,21 @@ export function LandingCountdown({ settings, labels }: { settings: CountdownSett
     return () => clearInterval(timer)
   }, [])
 
-  const at = now ?? Date.now()
-  const end = countdownEnd(settings, at)
+  // O primeiro desenho não lê o relógio, para sair igual no servidor, no cache e no navegador: só a hora do fim.
+  if (now === undefined) {
+    const end = mode === 'date' ? countdownEnd(settings, 0) : null
+    if (mode === 'date' && end === null) return null
+    return (
+      <div className="landing-countdown" data-mode={mode}>
+        <p className="landing-countdown-title">{t.title}</p>
+        <p className="landing-countdown-time">{end === null ? t.today : <time dateTime={new Date(end).toISOString()}>{fill(t.until, endsAt(end))}</time>}</p>
+      </div>
+    )
+  }
+
+  const end = countdownEnd(settings, now)
   if (end === null) return null
-  const left = timeLeft(end, at)
+  const left = timeLeft(end, now)
   if (!left)
     return settings.ended === 'text' ? (
       <p className="landing-countdown landing-countdown-ended" data-mode={mode}>
@@ -53,20 +64,13 @@ export function LandingCountdown({ settings, labels }: { settings: CountdownSett
   return (
     <div className="landing-countdown" data-mode={mode}>
       <p className="landing-countdown-title">{t.title}</p>
-      {/* O HTML vai para o cache: nele, a hora do fim; a contagem, só no navegador. */}
-      {now === undefined ? (
-        <p className="landing-countdown-time">
-          <time dateTime={new Date(end).toISOString()}>{mode === 'daily' ? t.today : fill(t.until, endsAt(end))}</time>
-        </p>
-      ) : (
-        <p className="landing-countdown-time" role="timer">
-          {parts.map(([value, unit]) => (
-            <span key={unit} className="landing-countdown-part">
-              <strong>{value}</strong> {unit}
-            </span>
-          ))}
-        </p>
-      )}
+      <p className="landing-countdown-time" role="timer">
+        {parts.map(([value, unit]) => (
+          <span key={unit} className="landing-countdown-part">
+            <strong>{value}</strong> {unit}
+          </span>
+        ))}
+      </p>
     </div>
   )
 }
