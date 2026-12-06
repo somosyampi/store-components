@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import type { ReactNode } from 'react'
 import { brl } from '../lib/format'
 import { fill } from '../lib/labels'
 import type { Kit } from '../lib/offers'
@@ -14,10 +15,10 @@ const LABELS = {
 }
 export type KitLabels = typeof LABELS & PriceLabels
 
-type Props = { kit: Kit; sizes?: string; labels?: Partial<KitLabels> }
+type Props = { kit: Kit; sizes?: string; labels?: Partial<KitLabels>; action?: ReactNode }
 
 /** Classes: kit, picks, pick, pick-media, pick-name, kit-total. De uso geral: eyebrow, price, note, saving, button, button-ghost. */
-export function KitOffer({ kit, sizes = '72px', labels }: Props) {
+export function KitOffer({ kit, sizes = '72px', labels, action }: Props) {
   const t = { ...LABELS, ...labels }
   const sum = (key: 'price' | 'full') => kit.items.reduce((total, item) => total + item[key] * item.quantity, 0)
   const total = sum('price')
@@ -51,9 +52,11 @@ export function KitOffer({ kit, sizes = '72px', labels }: Props) {
         </span>
         <strong>{brl(total)}</strong>
       </p>
-      <AddKit id={kit.id} lines={kit.items.map(({ skuId, quantity }) => ({ skuId, quantity }))}>
-        {t.add}
-      </AddKit>
+      {action ?? (
+        <AddKit id={kit.id} lines={kit.items.map(({ skuId, quantity }) => ({ skuId, quantity }))}>
+          {t.add}
+        </AddKit>
+      )}
     </section>
   )
 }

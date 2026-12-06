@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canPick, pickedOf, skuFor, skuPrices, soldOut } from './sku.ts'
+import { canPick, pickedOf, skuFor, skuPrices, soldOut, unitsLeft } from './sku.ts'
 import type { Sku, Variation } from './types.ts'
 
 const prices = (price: number) => ({ price, price_sale: price, has_promotion: false, percent_discount: 0 })
@@ -49,4 +49,13 @@ test('preço: o do SKU só quando os SKUs têm preços diferentes; senão, o do 
   assert.equal(skuPrices(same[1], same, product), product)
   assert.equal(skuPrices(mixed[1], mixed, product).price, 120)
   assert.equal(skuPrices(undefined, mixed, product), product)
+})
+
+test('estoque baixo: só o SKU com estoque controlado diz quanto resta, de 1 até o limite', () => {
+  assert.equal(unitsLeft({ quantity_managed: true, total_in_stock: 3 }, 10), 3)
+  assert.equal(unitsLeft({ quantity_managed: true, total_in_stock: 10 }, 10), 10)
+  assert.equal(unitsLeft({ quantity_managed: false, total_in_stock: 3 }, 10), null)
+  assert.equal(unitsLeft({ total_in_stock: 3 }, 10), null)
+  for (const total_in_stock of [0, -2, 11, null, undefined]) assert.equal(unitsLeft({ quantity_managed: true, total_in_stock }, 10), null, String(total_in_stock))
+  assert.equal(unitsLeft({ quantity_managed: true, total_in_stock: 3 }, 0), null)
 })

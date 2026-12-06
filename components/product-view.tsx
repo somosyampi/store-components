@@ -3,11 +3,11 @@
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { cleanAnswer, mustFill, toCustomization } from '../lib/cart'
+import { cleanAnswer, mustFill, toCustomization, type Line } from '../lib/cart'
 import { brl } from '../lib/format'
 import { fill, plural } from '../lib/labels'
 import { cashbackOffer, cashbackText, tierOffer, type Cashback, type Tier } from '../lib/offers'
-import { canPick, pickedOf, skuFor, skuPrices, soldOut } from '../lib/sku'
+import { canPick, pickedOf, skuFor, skuPrices, soldOut, unitsLeft } from '../lib/sku'
 import type { Flag, Image as Photo, Installment, Prices, Ratings, Sku, Variation } from '../lib/types'
 import { useCart } from './cart'
 import { Flags } from './flags'
@@ -74,12 +74,14 @@ type Props = {
   cashbackThreshold?: number
   /** Abaixo da primeira faixa de cashback, avisa o valor da compra a partir do qual ela vale. */
   cashbackFrom?: boolean
-  /** Com até quantas unidades em estoque o SKU escolhido avisa que está acabando; 0 desliga. */
+  /** Com até quantas unidades em estoque o SKU escolhido avisa que está acabando; 0 desliga. Só avisa o SKU com `quantity_managed`. */
   lowStock?: number
   groups?: Sibling[]
   sizes?: string
   thumb?: { width: number; height: number }
   labels?: Partial<ProductViewLabels>
+  onBuy?: (lines: Line[]) => void
+  busy?: boolean
   children?: ReactNode
 }
 
@@ -132,6 +134,8 @@ export function ProductView({
   sizes = '(min-width: 900px) 50vw, 100vw',
   thumb = { width: 64, height: 64 },
   labels,
+  onBuy,
+  busy = false,
   children,
 }: Props) {
   const t = { ...LABELS, ...labels }
@@ -179,7 +183,7 @@ export function ProductView({
   const samePrice = price.price === prices.price
   const installmentText = samePrice ? prices.installments?.data?.text : undefined
   const cashback = cashbackOffer(price.price, cashbacks)
-  const stock = sku?.total_in_stock ?? 0
+  const stock = sku ? unitsLeft(sku, lowStock) : null
   const customizations = facts?.customizations?.data ?? []
   const optional = !!facts?.allow_sell_without_customization
   const offers = tiers.map((tier) => ({ tier, ...tierOffer(tier, price.price) })).filter((offer) => offer.saving > 0)
@@ -411,7 +415,7 @@ export function ProductView({
             </fieldset>
           ))}
 
-        {stock > 0 && stock <= lowStock && <p className="stock-low">{plural(t.lowStock_one, t.lowStock_other, stock)}</p>}
+        {stock !== null && <p className="stock-low">{plural(t.lowStock_one, t.lowStock_other, stock)}</p>}
 
         <div className="buy" onPointerEnter={cart.warm}>
           <label>
@@ -427,7 +431,7 @@ export function ProductView({
           </label>
           <button
             className="button"
-            disabled={cart.busy || unavailable}
+            disabled={cart.busy || busy || unavailable}
             onClick={(event) => {
               if (sku) {
                 // O <fieldset> não valida os campos que contém: quem acusa o que falta é o próprio campo.
@@ -437,7 +441,8 @@ export function ProductView({
                   missing.reportValidity()
                   return
                 }
-                return cart.add([{ skuId: sku.id, quantity, customization: toCustomization(customizations, custom, optional) }])
+                const lines = [{ skuId: sku.id, quantity, customization: toCustomization(customizations, custom, optional) }]
+                return onBuy ? onBuy(lines) : cart.add(lines)
               }
               toChoose.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
               toChoose.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true })
