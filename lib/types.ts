@@ -36,6 +36,7 @@ export type Sku = {
   barcode?: string | null
   days_availability_formated?: string | null
   total_in_stock?: number | null
+  quantity_managed?: boolean
   blocked_sale: boolean
   /** Ids dos valores de variação, separados por hífen. */
   combinations: string

@@ -19,6 +19,10 @@ export function soldOut(skus: Sku[], variations: Variation[], picked: number[]) 
   return skuFor(skus, variations, picked)?.blocked_sale ?? true
 }
 
+// A API soma o estoque mesmo do SKU sem controle, e aí o número não diz quanto resta.
+export const unitsLeft = ({ quantity_managed, total_in_stock = 0 }: Pick<Sku, 'quantity_managed' | 'total_in_stock'>, limit: number) =>
+  quantity_managed === true && total_in_stock !== null && total_in_stock > 0 && total_in_stock <= limit ? total_in_stock : null
+
 type Priced<P> = { prices: { data: P } }
 
 // Com todos os SKUs no mesmo preço vale o do produto, que o tema lê do checkout (lib/prices.ts).

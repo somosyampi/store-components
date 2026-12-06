@@ -7,7 +7,7 @@ import { cleanAnswer, mustFill, toCustomization, type Line } from '../lib/cart'
 import { brl } from '../lib/format'
 import { fill, plural } from '../lib/labels'
 import { cashbackOffer, cashbackText, tierOffer, type Cashback, type Tier } from '../lib/offers'
-import { canPick, pickedOf, skuFor, skuPrices, soldOut } from '../lib/sku'
+import { canPick, pickedOf, skuFor, skuPrices, soldOut, unitsLeft } from '../lib/sku'
 import type { Flag, Image as Photo, Installment, Prices, Ratings, Sku, Variation } from '../lib/types'
 import { useCart } from './cart'
 import { Flags } from './flags'
@@ -74,7 +74,7 @@ type Props = {
   cashbackThreshold?: number
   /** Abaixo da primeira faixa de cashback, avisa o valor da compra a partir do qual ela vale. */
   cashbackFrom?: boolean
-  /** Com até quantas unidades em estoque o SKU escolhido avisa que está acabando; 0 desliga. */
+  /** Com até quantas unidades em estoque o SKU escolhido avisa que está acabando; 0 desliga. Só avisa o SKU com `quantity_managed`. */
   lowStock?: number
   groups?: Sibling[]
   sizes?: string
@@ -183,7 +183,7 @@ export function ProductView({
   const samePrice = price.price === prices.price
   const installmentText = samePrice ? prices.installments?.data?.text : undefined
   const cashback = cashbackOffer(price.price, cashbacks)
-  const stock = sku?.total_in_stock ?? 0
+  const stock = sku ? unitsLeft(sku, lowStock) : null
   const customizations = facts?.customizations?.data ?? []
   const optional = !!facts?.allow_sell_without_customization
   const offers = tiers.map((tier) => ({ tier, ...tierOffer(tier, price.price) })).filter((offer) => offer.saving > 0)
@@ -415,7 +415,7 @@ export function ProductView({
             </fieldset>
           ))}
 
-        {stock > 0 && stock <= lowStock && <p className="stock-low">{plural(t.lowStock_one, t.lowStock_other, stock)}</p>}
+        {stock !== null && <p className="stock-low">{plural(t.lowStock_one, t.lowStock_other, stock)}</p>}
 
         <div className="buy" onPointerEnter={cart.warm}>
           <label>
