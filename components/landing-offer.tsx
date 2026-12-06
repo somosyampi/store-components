@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { checkoutCart, type Group, type Line } from '../lib/cart'
+import { CART_TOKEN, checkoutCart, type Group, type Line } from '../lib/cart'
 import { OFFER_ID, type OfferSettings } from '../lib/landing'
 import type { Cashback, Kit, SpendTier, Tier } from '../lib/offers'
 import type { Checkout, Flag, Image as Photo, Installment, Prices, Ratings, Sku, Variation } from '../lib/types'
@@ -59,7 +59,10 @@ export function LandingOffer({ settings, product, checkout, cashbacks = [], size
     const result = await cart.add(lines, group)
     if (result.error) {
       setError(result.error)
-      return setBusy(false)
+      setBusy(false)
+      // ponytail: o CartProvider relê o carrinho pelo aviso de outra aba, que pode ter ficado com parte da adição; dividir o carrinho de vez pede, no CartProvider, uma adição sem a gaveta.
+      dispatchEvent(new StorageEvent('storage', { key: CART_TOKEN }))
+      return
     }
     dispatchEvent(new Event('yampi:checkout'))
     // ponytail: 300 ms para o script da plataforma mandar o add_to_cart aos pixels antes de a página trocar; um aviso dele no lugar da espera.
