@@ -66,16 +66,16 @@ export function LandingOffer({ settings, product, checkout, cashbacks = [], size
     setBusy(true)
     setError('')
     const cart = checkoutCart(checkout, t.failed)
-    const failed = await buyStraight({
+    const { left, error } = await buyStraight({
       add: () => cart.add(lines, group),
       announce: () => dispatchEvent(new Event('yampi:checkout')),
       go: () => location.assign(cart.checkoutUrl(true)),
       signal: leaving.current.signal,
     })
-    if (failed) {
-      setError(failed)
+    if (error) setError(error)
+    if (!left) {
       setBusy(false)
-      // ponytail: o CartProvider relê o carrinho pelo aviso de outra aba, que pode ter ficado com parte da adição; dividir o carrinho de vez pede, no CartProvider, uma adição sem a gaveta.
+      // ponytail: o CartProvider relê o carrinho pelo aviso de outra aba, que pode ter ficado com a adição toda ou parte dela; dividir o carrinho de vez pede, no CartProvider, uma adição sem a gaveta.
       dispatchEvent(new StorageEvent('storage', { key: CART_TOKEN }))
     }
   }

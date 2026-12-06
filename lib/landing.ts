@@ -67,14 +67,15 @@ export const visitorsText = (count: number, text: string | undefined, labels: { 
 
 export async function buyStraight({ add, announce, go, signal, wait = 300 }: { add: () => Promise<{ error?: string }>; announce: () => void; go: () => void; signal: AbortSignal; wait?: number }) {
   const { error } = await add()
-  if (error) return error
-  if (signal.aborted) return null
+  if (error) return { left: false, error }
+  if (signal.aborted) return { left: false }
   announce()
   // ponytail: a espera dá tempo ao script da plataforma de mandar o add_to_cart aos pixels; um aviso dele no lugar dela.
   await new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, wait)
     signal.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true })
   })
-  if (!signal.aborted) go()
-  return null
+  if (signal.aborted) return { left: false }
+  go()
+  return { left: true }
 }

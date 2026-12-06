@@ -89,8 +89,8 @@ test('compra direta: só sai para o checkout se a adição deu certo e a oferta 
     })
     return [await done, calls]
   }
-  assert.deepEqual(await run({}), [null, ['announce', 'go']])
-  assert.deepEqual(await run({ error: 'Sem estoque' }), ['Sem estoque', []])
-  assert.deepEqual(await run({}, 'add'), [null, []])
-  assert.deepEqual(await run({}, 'wait'), [null, ['announce']])
+  assert.deepEqual(await run({}), [{ left: true }, ['announce', 'go']])
+  assert.deepEqual(await run({ error: 'Sem estoque' }), [{ left: false, error: 'Sem estoque' }, []])
+  assert.deepEqual(await run({}, 'add'), [{ left: false }, []])
+  assert.deepEqual(await run({}, 'wait'), [{ left: false }, ['announce']])
 })
