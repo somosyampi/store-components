@@ -226,6 +226,14 @@ export function checkoutCart(checkout: Checkout, failed: string, storage: () => 
     update: ({ id, skuId, customization }: CartItem, quantity: number) =>
       change('PUT', url(checkout.items, `/${id}`), { quantity, ...(skuId && customization && { customization: { [skuId]: customization } }) }),
     remove: (item: CartItem) => change('DELETE', url(checkout.items, `/${item.id}/delete`), {}),
-    checkoutUrl: () => url(checkout.redirect_to).toString(),
+    checkoutUrl: (direct = false) => {
+      const target = url(checkout.redirect_to)
+      // A mesma ida do checkout quando a loja pula o carrinho: a página do carrinho mandaria de novo o AddToCart aos pixels.
+      if (direct && target.pathname.endsWith('/cart')) {
+        target.pathname = `${target.pathname.slice(0, -'/cart'.length)}/checkout`
+        target.searchParams.set('skipToCheckout', '1')
+      }
+      return target.toString()
+    },
   }
 }

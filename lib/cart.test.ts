@@ -304,3 +304,12 @@ test('checkout: a mudança que termina depois que outra aba trocou de carrinho n
   assert.deepEqual(await adding, {})
   assert.equal(new URL(api.checkoutUrl()).searchParams.get('cart_token'), 'novo')
 })
+
+test('checkout direto: vai do carrinho ao checkout sem a página do carrinho, com o token; outro endereço fica como está', () => {
+  const storage = memory({ [CART_TOKEN]: 'abc' })
+  const direct = new URL(checkoutCart(CHECKOUT, 'Falhou', () => storage).checkoutUrl(true))
+  assert.equal(`${direct.origin}${direct.pathname}`, 'https://checkout.test/checkout')
+  assert.deepEqual(Object.fromEntries(direct.searchParams), { store_token: 'loja', cart_token: 'abc', skipToCheckout: '1' })
+  const other = checkoutCart({ ...CHECKOUT, redirect_to: 'https://checkout.test/sacola?store_token=loja' }, 'Falhou', () => storage)
+  assert.equal(other.checkoutUrl(true), 'https://checkout.test/sacola?store_token=loja&cart_token=abc')
+})
