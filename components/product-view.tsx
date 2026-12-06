@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { cleanAnswer, mustFill, toCustomization } from '../lib/cart'
+import { cleanAnswer, mustFill, toCustomization, type Line } from '../lib/cart'
 import { brl } from '../lib/format'
 import { fill, plural } from '../lib/labels'
 import { cashbackOffer, cashbackText, tierOffer, type Cashback, type Tier } from '../lib/offers'
@@ -80,6 +80,8 @@ type Props = {
   sizes?: string
   thumb?: { width: number; height: number }
   labels?: Partial<ProductViewLabels>
+  onBuy?: (lines: Line[]) => void
+  busy?: boolean
   children?: ReactNode
 }
 
@@ -132,6 +134,8 @@ export function ProductView({
   sizes = '(min-width: 900px) 50vw, 100vw',
   thumb = { width: 64, height: 64 },
   labels,
+  onBuy,
+  busy = false,
   children,
 }: Props) {
   const t = { ...LABELS, ...labels }
@@ -427,7 +431,7 @@ export function ProductView({
           </label>
           <button
             className="button"
-            disabled={cart.busy || unavailable}
+            disabled={cart.busy || busy || unavailable}
             onClick={(event) => {
               if (sku) {
                 // O <fieldset> não valida os campos que contém: quem acusa o que falta é o próprio campo.
@@ -437,7 +441,8 @@ export function ProductView({
                   missing.reportValidity()
                   return
                 }
-                return cart.add([{ skuId: sku.id, quantity, customization: toCustomization(customizations, custom, optional) }])
+                const lines = [{ skuId: sku.id, quantity, customization: toCustomization(customizations, custom, optional) }]
+                return onBuy ? onBuy(lines) : cart.add(lines)
               }
               toChoose.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
               toChoose.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true })
