@@ -35,14 +35,15 @@ import { brl } from '@yampi/store-components/lib/format' // lib/format.ts
 ## O que tem
 
 - `components/`: cabeçalho, menu, busca, barra de avisos e rodapé; vitrine com filtros, card e grade
-  de produto; página de produto, compra rápida, kit e compre junto; carrinho, preço e formas de
-  pagamento; avaliações e dúvidas; as seções da home, vídeo e texto rico; trilha, dados estruturados
-  e aviso de cookies; e o kit de conversão das landing pages (`landing-*`): compra que leva direto ao
+  de produto; página de produto, compra rápida, kit e compre junto; especificações como lista de
+  pares; carrinho, preço e formas de pagamento; avaliações e dúvidas; as seções da home, vídeo e texto
+  rico; trilha, dados estruturados e aviso de cookies; e o kit de conversão das landing pages (`landing-*`): compra que leva direto ao
   checkout, contagem regressiva, pessoas na loja, garantias, perguntas frequentes e imagem com texto.
 - `lib/`: as contas e as chamadas dos componentes: carrinho no checkout (`cart`), preços e parcelas
   (`prices`), ofertas (`offers`), busca (`search`), endereços das vitrines (`routes`), variações
   (`sku`), blocos da home (`home`), formatação (`format`), textos (`labels`), dados estruturados
-  (`schema`), as contas do kit das landing pages (`landing`) e os tipos da API (`types`).
+  (`schema`), as contas do kit das landing pages (`landing`), os pares das especificações (`specs`) e
+  os tipos da API (`types`).
 
 ## Desenvolvimento
 
