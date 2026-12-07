@@ -15,7 +15,7 @@ export function specs(html: string | null | undefined): Specs | null {
   const captions = [...html.matchAll(TABLE)].flatMap(([table]) => [...table.matchAll(/<caption\b[^>]*>([\s\S]*?)<\/caption>/gi)].map(([, caption]) => plain(caption)))
   const loose = cells.flatMap((row) => (paired(row) || !row.some(Boolean) ? [] : [row.filter(Boolean).join(' ')]))
   // No HTML, a quebra de linha do código é espaço; só o texto puro se separa por ela.
-  const lines = /<[a-z][^>]*>/i.test(html) ? /<br\s*\/?>|<\/(?:p|li|div|h[1-6]|dd)>/i : /\n/
+  const lines = /<[a-z][^>]*>/i.test(html) ? /<br\b[^>]*>|<\/(?:p|li|div|h[1-6]|dd)>/i : /\n/
   const parts = html
     .replace(TABLE, '<br>')
     .split(lines)
