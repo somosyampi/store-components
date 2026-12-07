@@ -18,6 +18,7 @@ export function specs(html: string | null | undefined): Specs | null {
   const lines = /<[a-z][^>]*>/i.test(html) ? /<br\b[^>]*>|<\/(?:p|li|div|h[1-6]|dd)>/i : /\n/
   const parts = html
     .replace(TABLE, '<br>')
+    .replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_, text: string) => `${text.replace(/\n/g, '<br>')}<br>`)
     .split(lines)
     .map(plain)
     .filter(Boolean)

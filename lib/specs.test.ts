@@ -63,3 +63,7 @@ test('a quebra de linha do código HTML é espaço, e a do texto puro separa as 
 test('a quebra com atributos também separa os pares', () => {
   assert.deepEqual(specs('<p>Material: Carvalho<br class="quebra">Peso: 12 kg</p><p>Altura: 75 cm</p>')?.rows, [['Material', 'Carvalho'], ['Peso', '12 kg'], ['Altura', '75 cm']])
 })
+
+test('dentro de <pre>, a quebra de linha separa os pares', () => {
+  assert.deepEqual(specs('<p>Material: Carvalho</p><pre>Peso: 12 kg\nCor: Azul</pre>')?.rows, [['Material', 'Carvalho'], ['Peso', '12 kg'], ['Cor', 'Azul']])
+})
