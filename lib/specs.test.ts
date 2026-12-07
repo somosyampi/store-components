@@ -41,3 +41,21 @@ test('as entidades do HTML viram texto', () => {
     notes: [],
   })
 })
+
+test('a legenda da tabela fica nas notas', () => {
+  assert.deepEqual(specs('<table><caption>Medidas em centímetros</caption><tr><td>Largura</td><td>80</td></tr><tr><td>Altura</td><td>75</td></tr></table>'), {
+    rows: [['Largura', '80'], ['Altura', '75']],
+    notes: ['Medidas em centímetros'],
+  })
+})
+
+test('a quebra de linha do código HTML é espaço, e a do texto puro separa as linhas', () => {
+  assert.deepEqual(specs('<p>Material: Madeira\nmaciça</p><p>Peso: 12 kg</p>'), {
+    rows: [['Material', 'Madeira maciça'], ['Peso', '12 kg']],
+    notes: [],
+  })
+  assert.deepEqual(specs('Material: Carvalho\nPeso: 12 kg'), {
+    rows: [['Material', 'Carvalho'], ['Peso', '12 kg']],
+    notes: [],
+  })
+})
