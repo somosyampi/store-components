@@ -9,11 +9,11 @@ este arquivo, como trabalhar nele.
 
 ## Como o pacote é consumido
 
-- O pacote é `@yampi/store-components`, em TypeScript e sem build: o tema o lista em
+- O pacote é `@useyampi/store-components`, em TypeScript e sem build: o tema o lista em
   `transpilePackages` e o Next o compila junto.
 - Não há arquivo de índice. O tema importa por caminho, e todo arquivo novo já é público:
-  `@yampi/store-components/<componente>` para `components/*.tsx` e
-  `@yampi/store-components/lib/<módulo>` para `lib/*.ts`.
+  `@useyampi/store-components/<componente>` para `components/*.tsx` e
+  `@useyampi/store-components/lib/<módulo>` para `lib/*.ts`.
 - `next` e `react` são `peerDependencies`. Não adicione dependências de runtime.
 
 ## O contrato com os temas
@@ -110,7 +110,7 @@ esse filtro; ao mexer num arquivo, apague os comentários dele que não passam.
 - `npm test` e `npm run typecheck` precisam passar; o CI roda os dois em todo pull request.
 - Mudou um componente? Instale a cópia local num tema e confira no navegador as páginas que
   o usam: `npm install --install-links ../store-components`. Se a versão não mudou, apague
-  antes `node_modules/@yampi/store-components`, ou o npm mantém a cópia antiga.
+  antes `node_modules/@useyampi/store-components`, ou o npm mantém a cópia antiga.
 - Esse comando deixa o `package.json` do tema apontando para `file:../store-components`. Não
   faça commit dele assim: o tema só entra no repositório apontando para uma tag.
 
@@ -127,7 +127,7 @@ fica na `main` sem elas:
    nesta ordem e sem as que ficarem vazias: **Mudanças incompatíveis** (dizendo o que o tema
    precisa trocar), **Novidades**, **Correções**, **Sem mudança de comportamento** e, sempre,
    **Como atualizar um tema**, com o comando do passo 4.
-4. Em cada tema: `npm install @yampi/store-components@github:somosyampi/store-components#vX.Y.Z`.
+4. Em cada tema: `npm install @useyampi/store-components@github:somosyampi/store-components#vX.Y.Z`.
 
 Como numerar:
 

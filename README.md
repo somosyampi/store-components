@@ -11,7 +11,7 @@ Os temas instalam uma tag, nunca a `main` (as versões estão nas
 `react-dom` 19+ são dependências pares.
 
 ```bash
-npm install @yampi/store-components@github:somosyampi/store-components#vX.Y.Z
+npm install @useyampi/store-components@github:somosyampi/store-components#vX.Y.Z
 ```
 
 ## Uso
@@ -19,8 +19,8 @@ npm install @yampi/store-components@github:somosyampi/store-components#vX.Y.Z
 O pacote é TypeScript sem build e sem arquivo de índice: cada arquivo é importado pelo caminho.
 
 ```tsx
-import { ProductCard } from '@yampi/store-components/product-card' // components/product-card.tsx
-import { brl } from '@yampi/store-components/lib/format' // lib/format.ts
+import { ProductCard } from '@useyampi/store-components/product-card' // components/product-card.tsx
+import { brl } from '@useyampi/store-components/lib/format' // lib/format.ts
 ```
 
 - Num app Next, liste o pacote em `transpilePackages` e os hosts das imagens em `images.remotePatterns`
